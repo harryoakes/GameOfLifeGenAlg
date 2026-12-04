@@ -1,3 +1,5 @@
+import java.util.HashMap;
+
 public class GeneticAlgorithm {
     private Population population;
 
@@ -5,10 +7,10 @@ public class GeneticAlgorithm {
         population = new Population(populationSize, chromosomeWidth, chromosomeHeight);
     }
 
-    public Chromosome run(int iterations) {
+    public Chromosome run(int iterations, int steps) {
         for (int i = 0; i < iterations; i++) {
             for (Chromosome c : population.getChromosomes()) {
-                evaluateFitnessSimple(c, 100);
+                evaluateFitnessSimple(c, steps);
             }
             Chromosome[] selected = selectionTournament(5, population.getChromosomes().length / 2);
             Chromosome[] newGeneration = new Chromosome[population.getChromosomes().length];
@@ -45,12 +47,21 @@ public class GeneticAlgorithm {
             world.timeStep();
             numAlive[i] = world.countAliveCells();
         }
-        double averageAlive = 0;
-        for (int i = 0; i < numAlive.length; i++) {
-            averageAlive += numAlive[i];
+        HashMap<Integer, Integer> frequencyMap = new HashMap<>();
+        double sum = 0;
+        int mode  = numAlive[0];
+        int maxFrequency = 0;
+        for (int num : numAlive) {
+            sum += num;
+            frequencyMap.put(num, frequencyMap.getOrDefault(num, 0) + 1);
+
+            if (frequencyMap.get(num) > maxFrequency) {
+                maxFrequency = frequencyMap.get(num);
+                mode = num;
+            }
         }
-        averageAlive /= numAlive.length;
-        double fitness = Math.abs(averageAlive - numAlive[0]);
+        double meanAverageAlive = sum/numAlive.length;
+        double fitness = (Math.pow(meanAverageAlive - numAlive[0], 2) + Math.pow(mode - numAlive[0], 2)) / 2;
         c.setFitness(fitness);
     }
 
