@@ -94,4 +94,8 @@ public class World {
         }
         return count;
     }
+
+    public boolean[][] getCells() {
+        return cells;
+    }
 }
