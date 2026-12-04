@@ -95,6 +95,16 @@ public class World {
         return count;
     }
 
+    public void printWorld() {
+        for (int y = 0; y < cells[0].length; y++) {
+            for (int x = 0; x < cells.length; x++) {
+                System.out.print(cells[x][y] ? "1" : "0");
+            }
+            System.out.println();
+        }
+        System.out.println();
+    }
+
     public boolean[][] getCells() {
         return cells;
     }
