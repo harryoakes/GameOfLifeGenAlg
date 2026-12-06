@@ -76,7 +76,7 @@ public class GeneticAlgorithm {
      * @param c The chromosome to evaluate/set the fitness of
      * @param steps The number of steps to simulate the world for
      */
-    private void evaluateFitnessSimple(Chromosome c, int steps) {
+    public void evaluateFitnessSimple(Chromosome c, int steps) {
         World world = new World(50, 50);
         world.initialiseWorld(c.getGenes());
         int[] numAlive = new int[steps + 1];
@@ -109,7 +109,7 @@ public class GeneticAlgorithm {
      * @param numWinners The number of winners returned from the overall tournament
      * @return An array of the best chromosomes from the population
      */
-    private Chromosome[] selectionTournament(int tournamentSize, int numWinners) {
+    public Chromosome[] selectionTournament(int tournamentSize, int numWinners) {
         Chromosome[] winners = new Chromosome[numWinners];
         for (int i = 0; i < numWinners; i++) {
             Chromosome[] tournament = new Chromosome[tournamentSize];
@@ -134,7 +134,7 @@ public class GeneticAlgorithm {
      * @param parent2 The second parent chromosome
      * @return A new chromosome created from the crossover of the two parents
      */
-    private Chromosome crossover(Chromosome parent1, Chromosome parent2) {
+    public Chromosome crossover(Chromosome parent1, Chromosome parent2) {
         boolean[][] genes1 = parent1.getGenes();
         boolean[][] genes2 = parent2.getGenes();
         boolean[][] newGenes = new boolean[genes1.length][genes1[0].length];
@@ -150,7 +150,7 @@ public class GeneticAlgorithm {
         return new Chromosome(newGenes);
     }
 
-    private void mutate(Chromosome chromosome, double mutationRate) {
+    public void mutate(Chromosome chromosome, double mutationRate) {
         boolean[][] genes = chromosome.getGenes();
         for (int i = 0; i < genes.length; i++) {
             for (int j = 0; j < genes[i].length; j++) {
