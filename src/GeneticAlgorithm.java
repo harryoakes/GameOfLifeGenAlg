@@ -1,4 +1,7 @@
 import java.util.HashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class GeneticAlgorithm {
     private Population population;
@@ -7,7 +10,41 @@ public class GeneticAlgorithm {
         population = new Population(populationSize, chromosomeWidth, chromosomeHeight);
     }
 
-    public Chromosome run(int iterations, int steps) {
+    public Chromosome runParallel(int iterations, int steps) {
+        for (int i = 0; i < iterations; i++) {
+            ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+            for (Chromosome c : population.getChromosomes()) {
+                executor.submit(() -> evaluateFitnessSimple(c, steps));
+            }
+            executor.shutdown();
+            try {
+                executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+
+            Chromosome[] selected = selectionTournament(5, population.getChromosomes().length / 2);
+            Chromosome[] newGeneration = new Chromosome[population.getChromosomes().length];
+            for (int j = 0; j < newGeneration.length; j++) {
+                Chromosome parent1 = selected[(int) (Math.random() * selected.length)];
+                Chromosome parent2 = selected[(int) (Math.random() * selected.length)];
+                Chromosome offspring = crossover(parent1, parent2);
+                mutate(offspring, 0.01);
+                newGeneration[j] = offspring;
+            }
+            population = new Population(newGeneration);
+        }
+
+        Chromosome best = population.getChromosomes()[0];
+        for (Chromosome c : population.getChromosomes()) {
+            if (c.getFitness() > best.getFitness()) {
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    public Chromosome runSequential(int iterations, int steps) {
         for (int i = 0; i < iterations; i++) {
             for (Chromosome c : population.getChromosomes()) {
                 evaluateFitnessSimple(c, steps);
@@ -23,6 +60,7 @@ public class GeneticAlgorithm {
             }
             population = new Population(newGeneration);
         }
+
         Chromosome best = population.getChromosomes()[0];
         for (Chromosome c : population.getChromosomes()) {
             if (c.getFitness() > best.getFitness()) {
